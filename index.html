@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analgesics Simulator | Laura Romero Castillo</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:       #0d1117;
+  --surface:  #161b22;
+  --card:     #1c2333;
+  --border:   #30363d;
+  --accent:   #2f81f7;
+  --green:    #3fb950;
+  --orange:   #d29922;
+  --red:      #f85149;
+  --text:     #e6edf3;
+  --muted:    #7d8590;
+  --mono:     'IBM Plex Mono', monospace;
+  --sans:     'IBM Plex Sans', sans-serif;
+}
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  min-height: 100vh;
+  color: var(--text);
+  padding: 20px;
+}
+
+/* ---- Scrollbar ---- */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--surface); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+.container {
+  max-width: 1280px;
+  margin: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* ---- Header ---- */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 28px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(90deg, #0d1117 0%, #161b22 100%);
+}
+.header-brand { display: flex; align-items: center; gap: 14px; }
+.header-icon {
+  width: 42px; height: 42px;
+  background: rgba(47,129,247,0.12);
+  border: 1px solid rgba(47,129,247,0.3);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3em;
+}
+.header-title { font-size: 1.25em; font-weight: 700; letter-spacing: -0.3px; }
+.header-sub   { font-size: 0.78em; color: var(--muted); margin-top: 2px; font-family: var(--mono); }
+.author-tag {
+  background: rgba(47,129,247,0.1);
+  border: 1px solid rgba(47,129,247,0.25);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 0.8em;
+  font-weight: 600;
+  color: var(--accent);
+  font-family: var(--mono);
+}
+
+/* ---- Tabs ---- */
+.tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--bg); }
+.tab {
+  padding: 13px 24px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 0.9em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.2px;
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ---- Content ---- */
+.content { display: none; padding: 20px 24px 24px; }
+.content.active { display: block; animation: fadeIn 0.25s; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:none; } }
+
+/* ---- 3-column grid ---- */
+.grid3 {
+  display: grid;
+  grid-template-columns: 220px 1fr 260px;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+/* ---- Panel ---- */
+.panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+}
+.panel-label {
+  font-size: 0.68em;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.panel-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ---- Form ---- */
+.fg { margin-bottom: 12px; }
+.fg label {
+  display: block;
+  font-size: 0.72em;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+select {
+  width: 100%;
+  padding: 8px 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 0.88em;
+  cursor: pointer;
+  transition: border-color 0.2s;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M5 6L0 0h10z' fill='%237d8590'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 28px;
+}
+select:focus { outline: none; border-color: var(--accent); }
+
+/* ---- Dot counter ---- */
+.dots { display: flex; gap: 6px; justify-content: center; margin: 12px 0 4px; }
+.dot {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: transparent;
+  transition: all 0.3s;
+}
+.dot.filled { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 6px rgba(47,129,247,0.4); }
+.count-label { text-align: center; font-size: 0.72em; color: var(--muted); margin-bottom: 12px; font-family: var(--mono); }
+
+/* ---- Buttons ---- */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-family: var(--sans);
+  font-size: 0.88em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s;
+  margin-bottom: 7px;
+  letter-spacing: 0.1px;
+}
+.btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none !important; }
+.btn:not(:disabled):hover { transform: translateY(-1px); }
+.btn:not(:disabled):active { transform: translateY(0); }
+
+.btn-primary {
+  background: var(--green);
+  color: #000;
+  border-color: #3fb950;
+}
+.btn-secondary {
+  background: rgba(47,129,247,0.12);
+  color: var(--accent);
+  border-color: rgba(47,129,247,0.3);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  border-color: var(--border);
+}
+.btn-save-glow {
+  animation: savePulse 1.5s ease-in-out infinite;
+}
+@keyframes savePulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(47,129,247,0.3); }
+  50%     { box-shadow: 0 0 0 6px rgba(47,129,247,0); }
+}
+
+/* ---- Scene wrapper ---- */
+.scene-box {
+  background: #060a0f;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+}
+.scene-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+.scene-svg { width: 100%; height: auto; display: block; }
+
+/* ---- Status bar ---- */
+.statusbar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 14px;
+  background: #0d1117;
+  border-top: 1px solid var(--border);
+  font-size: 0.78em;
+  color: var(--muted);
+  font-family: var(--mono);
+  min-height: 36px;
+}
+.sdot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #30363d;
+  flex-shrink: 0;
+  transition: background 0.3s;
+}
+.sdot.active  { background: var(--orange); animation: bl 0.7s infinite; }
+.sdot.done    { background: var(--green); }
+@keyframes bl { 0%,100%{opacity:1;} 50%{opacity:0.2;} }
+
+/* ---- Results ---- */
+.last-display {
+  text-align: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+.last-num {
+  font-family: var(--mono);
+  font-size: 2.4em;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: -1px;
+  transition: color 0.4s;
+}
+.last-num.flash { color: var(--green); }
+.last-num.cutoff { color: var(--orange); }
+.last-unit { font-size: 0.35em; color: var(--muted); }
+
+.rtable { width: 100%; border-collapse: collapse; font-size: 0.82em; }
+.rtable th { color: var(--muted); font-size: 0.75em; text-transform: uppercase; letter-spacing: 0.5px; padding: 4px 6px; text-align: left; border-bottom: 1px solid var(--border); }
+.rtable td { padding: 5px 6px; border-bottom: 1px solid #1c2333; color: var(--text); }
+.rtable td.mono { font-family: var(--mono); font-weight: 600; color: #e6edf3; }
+.rtable tr.stats td { background: rgba(47,129,247,0.07); font-weight: 700; font-family: var(--mono); color: var(--accent); }
+.rtable tr:last-child td { border-bottom: none; }
+
+/* ---- Accumulated table ---- */
+.data-panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.data-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.data-header-left { font-size: 0.72em; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1.2px; }
+.data-header-right { display: flex; gap: 8px; align-items: center; }
+.chip {
+  background: rgba(47,129,247,0.1);
+  border: 1px solid rgba(47,129,247,0.2);
+  border-radius: 12px;
+  padding: 4px 10px;
+  font-size: 0.75em;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-weight: 600;
+}
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 0.8em;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font-family: var(--sans);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-sm:hover { transform: translateY(-1px); }
+.btn-export { background: #da6b0a; color: white; border-color: #da6b0a; }
+.btn-clear  { background: transparent; color: var(--muted); border-color: var(--border); }
+
+.scroll-x { overflow-x: auto; }
+.acc-table { width: 100%; border-collapse: collapse; font-size: 0.82em; min-width: 700px; }
+.acc-table th {
+  background: var(--surface);
+  padding: 9px 12px;
+  text-align: left;
+  font-size: 0.72em;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+.acc-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid #1c2333;
+  color: var(--text);
+  white-space: nowrap;
+}
+.acc-table tr:hover td { background: rgba(255,255,255,0.02); }
+.acc-table td.mono { font-family: var(--mono); font-weight: 600; }
+.acc-table td.drug { font-weight: 600; }
+.empty-row td { text-align: center; color: var(--muted); padding: 20px; font-size: 0.85em; }
+
+/* ======================= ANIMATIONS ======================= */
+
+/* HP mouse - jump off plate */
+#hp-mouse-grp {
+  transform-origin: center bottom;
+}
+.hp-jump {
+  animation: hpJump 0.75s cubic-bezier(.22,.61,.36,1) forwards;
+}
+@keyframes hpJump {
+  0%   { transform: translate(0,0) rotate(0deg); opacity:1; }
+  28%  { transform: translate(10px,-60px) rotate(-10deg); opacity:1; }
+  55%  { transform: translate(28px,-90px) rotate(-22deg); opacity:1; }
+  100% { transform: translate(55px,-75px) rotate(-30deg); opacity:0; }
+}
+
+/* TF tail retraction */
+#tf-tail-grp {
+  transform-box: fill-box;
+  transform-origin: 0% 50%;
+}
+.tf-retract {
+  animation: tfRetract 0.55s cubic-bezier(.22,.61,.36,1) forwards;
+}
+@keyframes tfRetract {
+  0%   { transform: rotate(0deg); }
+  30%  { transform: rotate(-78deg); }
+  65%  { transform: rotate(-58deg); }
+  100% { transform: rotate(-65deg); }
+}
+
+/* heat waves */
+.hw { animation: hwRise 1.8s ease-in-out infinite; }
+.hw:nth-child(2) { animation-delay: 0.6s; }
+.hw:nth-child(3) { animation-delay: 1.2s; }
+@keyframes hwRise {
+  0%   { opacity:0; transform:translateY(0) scaleX(1); }
+  35%  { opacity:0.65; }
+  100% { opacity:0; transform:translateY(-28px) scaleX(0.4); }
+}
+
+/* IR beam pulse */
+.ir-beam { animation: irPulse 0.9s ease-in-out infinite alternate; }
+@keyframes irPulse { from{opacity:0.12;} to{opacity:0.32;} }
+
+/* plate glow */
+.pg { animation: pgGlow 1.3s ease-in-out infinite alternate; }
+@keyframes pgGlow { from{fill:#8b1a1a;} to{fill:#d33;} }
+
+/* LED blink */
+.led { animation: ledBlink 1.4s ease-in-out infinite; }
+@keyframes ledBlink { 0%,100%{opacity:1;} 50%{opacity:0.2;} }
+
+/* ---- Responsive ---- */
+@media (max-width: 960px) {
+  .grid3 { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <div class="header-brand">
+    <div class="header-icon">🔬</div>
+    <div>
+      <div class="header-title">Analgesics Simulator</div>
+      <div class="header-sub">mouse models · hot plate · tail flick</div>
+    </div>
+  </div>
+  <div class="author-tag">Laura Romero Castillo</div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('hp',this)">🔥 Hot Plate Test</button>
+  <button class="tab" onclick="switchTab('tf',this)">🌡️ Tail Flick Test</button>
+</div>
+
+<!-- ====================== HOT PLATE ====================== -->
+<div id="hp" class="content active">
+<div class="grid3">
+
+  <!-- Controls -->
+  <div class="panel">
+    <div class="panel-label">Parameters</div>
+
+    <div class="fg">
+      <label>Drug</label>
+      <select id="hp-drug" onchange="onDrugChange('hp')">
+        <option value="control">Control (saline solution)</option>
+        <option value="paracetamol">Paracetamol</option>
+        <option value="ibuprofen">Ibuprofen</option>
+        <option value="piroxicam">Piroxicam</option>
+        <option value="celecoxib">Celecoxib</option>
+        <option value="tramadol">Tramadol</option>
+        <option value="morphine">Morphine</option>
+        <option value="fentanyl">Fentanyl</option>
+      </select>
+    </div>
+
+    <div class="fg">
+      <label>Dose</label>
+      <select id="hp-dose"></select>
+    </div>
+
+    <div class="dots" id="hp-dots">
+      <div class="dot" id="hp-d0"></div>
+      <div class="dot" id="hp-d1"></div>
+      <div class="dot" id="hp-d2"></div>
+      <div class="dot" id="hp-d3"></div>
+      <div class="dot" id="hp-d4"></div>
+    </div>
+    <div class="count-label"><span id="hp-n">0</span> / 5 mice</div>
+
+    <button class="btn btn-primary" id="hp-add" onclick="addMouse('hp')">
+      <span>🐭</span> Add mouse
+    </button>
+    <button class="btn btn-secondary" id="hp-save" onclick="saveSession('hp')" disabled>
+      <span>💾</span> Save session
+    </button>
+    <button class="btn btn-ghost" onclick="newSession('hp')">
+      ↺ New session
+    </button>
+  </div>
+
+  <!-- Scene -->
+  <div>
+    <div class="scene-box">
+      <div class="scene-area">
+        <svg class="scene-svg" viewBox="0 0 460 230" xmlns="http://www.w3.org/2000/svg">
+
+          <!-- Bench top -->
+          <rect x="0" y="190" width="460" height="40" fill="#1a1410"/>
+          <rect x="0" y="190" width="460" height="4" fill="#2a2016"/>
+
+          <!-- Hot plate body -->
+          <rect x="115" y="135" width="230" height="57" rx="8" fill="#111"/>
+          <rect x="120" y="139" width="220" height="48" rx="6" fill="#1a1a1a"/>
+          <!-- Plate surface slab -->
+          <rect x="125" y="120" width="210" height="20" rx="5" fill="#3a3a3a"/>
+          <rect x="130" y="122" width="200" height="15" rx="4">
+            <animate attributeName="fill" values="#6b1010;#c0392b;#6b1010" dur="1.4s" repeatCount="indefinite"/>
+          </rect>
+          <!-- Plate top rim -->
+          <rect x="128" y="120" width="204" height="4" rx="2" fill="#555"/>
+
+          <!-- Display window -->
+          <rect x="285" y="148" width="46" height="22" rx="3" fill="#000"/>
+          <text x="308" y="163" text-anchor="middle" fill="#ff4400" font-size="11" font-family="IBM Plex Mono, monospace" font-weight="700">52°C</text>
+          <!-- LED -->
+          <circle cx="269" cy="159" r="5" fill="#e00" class="led"/>
+          <!-- Knob -->
+          <circle cx="247" cy="166" r="9" fill="#252525"/>
+          <circle cx="247" cy="166" r="6" fill="#2f2f2f"/>
+          <line x1="247" y1="158" x2="247" y2="163" stroke="#aaa" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- Power button -->
+          <rect x="126" y="148" width="22" height="13" rx="3" fill="#1e3a5f"/>
+          <text x="137" y="158" text-anchor="middle" fill="#5dade2" font-size="8" font-family="IBM Plex Mono, monospace">ON</text>
+
+          <!-- Heat waves from surface -->
+          <path class="hw" d="M180 120 Q187 102 180 84" stroke="#ff7b2b" stroke-width="2" fill="none" stroke-linecap="round" opacity="0"/>
+          <path class="hw" d="M230 120 Q238 100 230 82" stroke="#ff7b2b" stroke-width="2" fill="none" stroke-linecap="round" opacity="0"/>
+          <path class="hw" d="M280 120 Q288 102 280 84" stroke="#ff7b2b" stroke-width="2" fill="none" stroke-linecap="round" opacity="0"/>
+
+          <!-- MOUSE GROUP (animated for jump) -->
+          <g id="hp-mouse-grp">
+            <!-- shadow -->
+            <ellipse cx="230" cy="122" rx="42" ry="5" fill="#000" opacity="0.3"/>
+            <!-- body -->
+            <ellipse cx="222" cy="108" rx="46" ry="23" fill="#b8956a"/>
+            <!-- neck -->
+            <ellipse cx="261" cy="106" rx="16" ry="16" fill="#b8956a"/>
+            <!-- head -->
+            <ellipse cx="272" cy="96" rx="26" ry="22" fill="#c8a578"/>
+            <!-- outer ear L -->
+            <ellipse cx="262" cy="76" rx="12" ry="10" fill="#c8a578"/>
+            <ellipse cx="262" cy="76" rx="7.5" ry="6" fill="#e0b0b0"/>
+            <!-- outer ear R -->
+            <ellipse cx="283" cy="74" rx="11" ry="9" fill="#c8a578"/>
+            <ellipse cx="283" cy="74" rx="6.5" ry="5.5" fill="#e0b0b0"/>
+            <!-- eye -->
+            <circle cx="282" cy="91" r="5" fill="#0a0a0a"/>
+            <circle cx="284" cy="89" r="1.8" fill="white"/>
+            <!-- nose -->
+            <ellipse cx="295" cy="99" rx="5" ry="3.5" fill="#e0b0b0"/>
+            <!-- mouth -->
+            <path d="M293 102 Q296 105 299 102" stroke="#b88" stroke-width="1" fill="none"/>
+            <!-- whiskers -->
+            <line x1="295" y1="97" x2="315" y2="92" stroke="#ccc" stroke-width="0.8" opacity="0.7"/>
+            <line x1="295" y1="99" x2="317" y2="99" stroke="#ccc" stroke-width="0.8" opacity="0.7"/>
+            <line x1="295" y1="101" x2="315" y2="106" stroke="#ccc" stroke-width="0.8" opacity="0.7"/>
+            <!-- legs -->
+            <ellipse cx="250" cy="128" rx="11" ry="6" fill="#a07048"/>
+            <ellipse cx="222" cy="130" rx="12" ry="6" fill="#a07048"/>
+            <ellipse cx="196" cy="129" rx="12" ry="6" fill="#a07048"/>
+            <!-- back leg -->
+            <ellipse cx="182" cy="125" rx="10" ry="7" fill="#a07048"/>
+            <!-- belly fur hint -->
+            <ellipse cx="222" cy="118" rx="28" ry="10" fill="#d0aa80" opacity="0.25"/>
+            <!-- tail -->
+            <path d="M178 112 Q158 118 144 107 Q132 97 136 86" stroke="#a07048" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+            <path d="M136 86 Q134 78 140 73" stroke="#a07048" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          </g>
+
+        </svg>
+      </div>
+      <div class="statusbar">
+        <div class="sdot" id="hp-sdot"></div>
+        <span id="hp-status">Select drug and dose, then add a mouse.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="panel">
+    <div class="panel-label">Results</div>
+    <div class="last-display">
+      <div class="last-num" id="hp-last">--<span class="last-unit">s</span></div>
+      <div style="font-size:0.72em;color:var(--muted);margin-top:3px;font-family:var(--mono)">last value</div>
+    </div>
+    <table class="rtable">
+      <thead><tr><th>Mouse</th><th>Latency (s)</th></tr></thead>
+      <tbody id="hp-rbody">
+        <tr><td colspan="2" style="color:var(--muted);font-size:0.82em;text-align:center;padding:14px">No data</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div><!-- /.grid3 -->
+
+<!-- Accumulated data -->
+<div class="data-panel">
+  <div class="data-header">
+    <div class="data-header-left">Accumulated data table — Hot Plate</div>
+    <div class="data-header-right">
+      <div class="chip" id="hp-chip">0 sessions</div>
+      <button class="btn-sm btn-export" onclick="exportCSV('hp')">⬇ Export CSV</button>
+      <button class="btn-sm btn-clear" onclick="clearAll('hp')">🗑 Clear</button>
+    </div>
+  </div>
+  <div class="scroll-x">
+    <table class="acc-table">
+      <thead>
+        <tr>
+          <th>Drug</th><th>Dose</th>
+          <th>M1 (s)</th><th>M2 (s)</th><th>M3 (s)</th><th>M4 (s)</th><th>M5 (s)</th>
+          <th>Mean (s)</th><th>SD (s)</th>
+        </tr>
+      </thead>
+      <tbody id="hp-acc"><tr class="empty-row"><td colspan="9">No saved sessions</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+</div><!-- /#hp -->
+
+<!-- ====================== TAIL FLICK ====================== -->
+<div id="tf" class="content">
+<div class="grid3">
+
+  <!-- Controls -->
+  <div class="panel">
+    <div class="panel-label">Parameters</div>
+
+    <div class="fg">
+      <label>Drug</label>
+      <select id="tf-drug" onchange="onDrugChange('tf')">
+        <option value="control">Control (saline solution)</option>
+        <option value="paracetamol">Paracetamol</option>
+        <option value="ibuprofen">Ibuprofen</option>
+        <option value="piroxicam">Piroxicam</option>
+        <option value="celecoxib">Celecoxib</option>
+        <option value="tramadol">Tramadol</option>
+        <option value="morphine">Morphine</option>
+        <option value="fentanyl">Fentanyl</option>
+      </select>
+    </div>
+
+    <div class="fg">
+      <label>Dose</label>
+      <select id="tf-dose"></select>
+    </div>
+
+    <div class="dots" id="tf-dots">
+      <div class="dot" id="tf-d0"></div>
+      <div class="dot" id="tf-d1"></div>
+      <div class="dot" id="tf-d2"></div>
+      <div class="dot" id="tf-d3"></div>
+      <div class="dot" id="tf-d4"></div>
+    </div>
+    <div class="count-label"><span id="tf-n">0</span> / 5 mice</div>
+
+    <button class="btn btn-primary" id="tf-add" onclick="addMouse('tf')">
+      <span>🐭</span> Add mouse
+    </button>
+    <button class="btn btn-secondary" id="tf-save" onclick="saveSession('tf')" disabled>
+      <span>💾</span> Save session
+    </button>
+    <button class="btn btn-ghost" onclick="newSession('tf')">
+      ↺ New session
+    </button>
+  </div>
+
+  <!-- Scene -->
+  <div>
+    <div class="scene-box">
+      <div class="scene-area">
+        <svg class="scene-svg" viewBox="0 0 460 220" xmlns="http://www.w3.org/2000/svg">
+
+          <!-- Bench -->
+          <rect x="0" y="182" width="460" height="38" fill="#1a1410"/>
+          <rect x="0" y="182" width="460" height="4" fill="#2a2016"/>
+
+          <!-- Restrainer cylinder -->
+          <!-- back face -->
+          <ellipse cx="295" cy="135" rx="14" ry="37" fill="#2a3540"/>
+          <!-- body -->
+          <rect x="80" y="98" width="215" height="74" rx="5" fill="#2a3540"/>
+          <!-- front face -->
+          <ellipse cx="80" cy="135" rx="14" ry="37" fill="#1e2a33"/>
+          <!-- highlight stripe -->
+          <rect x="88" y="101" width="200" height="9" rx="4" fill="white" opacity="0.07"/>
+          <!-- ventilation holes -->
+          <circle cx="120" cy="122" r="5" fill="#1a2530"/>
+          <circle cx="120" cy="149" r="5" fill="#1a2530"/>
+          <circle cx="160" cy="122" r="5" fill="#1a2530"/>
+          <circle cx="160" cy="149" r="5" fill="#1a2530"/>
+          <circle cx="200" cy="122" r="5" fill="#1a2530"/>
+          <circle cx="200" cy="149" r="5" fill="#1a2530"/>
+          <circle cx="240" cy="122" r="5" fill="#1a2530"/>
+          <circle cx="240" cy="149" r="5" fill="#1a2530"/>
+          <!-- label -->
+          <text x="170" y="140" text-anchor="middle" fill="#3a4a5a" font-size="9" font-family="IBM Plex Mono, monospace" font-weight="700">TAIL FLICK UNIT</text>
+
+          <!-- Mouse head peeking out left -->
+          <ellipse cx="68" cy="132" rx="20" ry="17" fill="#c8a578"/>
+          <!-- ear -->
+          <ellipse cx="61" cy="117" rx="9" ry="8" fill="#c8a578"/>
+          <ellipse cx="61" cy="117" rx="5.5" ry="4.5" fill="#e0b0b0"/>
+          <!-- eye -->
+          <circle cx="59" cy="128" r="4" fill="#0a0a0a"/>
+          <circle cx="61" cy="126" r="1.5" fill="white"/>
+          <!-- nose -->
+          <ellipse cx="50" cy="134" rx="4" ry="3" fill="#e0b0b0"/>
+          <!-- whiskers -->
+          <line x1="49" y1="132" x2="32" y2="128" stroke="#ccc" stroke-width="0.8" opacity="0.7"/>
+          <line x1="49" y1="134" x2="30" y2="134" stroke="#ccc" stroke-width="0.8" opacity="0.7"/>
+          <line x1="49" y1="136" x2="32" y2="140" stroke="#ccc" stroke-width="0.8" opacity="0.7"/>
+          <!-- hint of body inside -->
+          <ellipse cx="185" cy="135" rx="70" ry="20" fill="#b8956a" opacity="0.2"/>
+
+          <!-- TAIL GROUP (animated) -->
+          <g id="tf-tail-grp">
+            <path d="M294 136 Q325 137 348 140 Q368 143 378 148"
+                  stroke="#a07048" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <path d="M378 148 Q388 152 394 156"
+                  stroke="#a07048" stroke-width="5" fill="none" stroke-linecap="round"/>
+          </g>
+
+          <!-- Heat lamp apparatus -->
+          <!-- stand -->
+          <rect x="400" y="155" width="8" height="30" fill="#2a2a2a" rx="2"/>
+          <rect x="392" y="182" width="24" height="6" rx="3" fill="#1a1a1a"/>
+          <!-- lamp arm -->
+          <rect x="395" y="105" width="35" height="52" rx="6" fill="#1a1a1a"/>
+          <rect x="399" y="109" width="27" height="44" rx="4" fill="#111"/>
+          <!-- lamp opening ellipse -->
+          <ellipse cx="399" cy="131" rx="11" ry="18" fill="#0a0a0a"/>
+          <!-- filament glow -->
+          <ellipse cx="399" cy="131" rx="7" ry="12">
+            <animate attributeName="fill" values="#cc3300;#ff6600;#cc3300" dur="0.7s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0.7;1;0.7" dur="0.7s" repeatCount="indefinite"/>
+          </ellipse>
+          <!-- IR beam cone toward tail -->
+          <polygon class="ir-beam" points="392,120 392,142 365,148 365,132" fill="#ff5500"/>
+          <!-- lamp display -->
+          <rect x="403" y="112" width="22" height="14" rx="2" fill="#000"/>
+          <text x="414" y="123" text-anchor="middle" fill="#ff4400" font-size="8" font-family="IBM Plex Mono, monospace">IR</text>
+          <!-- LED indicator -->
+          <circle cx="425" cy="130" r="4" fill="#e00" class="led"/>
+
+        </svg>
+      </div>
+      <div class="statusbar">
+        <div class="sdot" id="tf-sdot"></div>
+        <span id="tf-status">Select drug and dose, then add a mouse.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="panel">
+    <div class="panel-label">Results</div>
+    <div class="last-display">
+      <div class="last-num" id="tf-last">--<span class="last-unit">s</span></div>
+      <div style="font-size:0.72em;color:var(--muted);margin-top:3px;font-family:var(--mono)">last value</div>
+    </div>
+    <table class="rtable">
+      <thead><tr><th>Mouse</th><th>Latency (s)</th></tr></thead>
+      <tbody id="tf-rbody">
+        <tr><td colspan="2" style="color:var(--muted);font-size:0.82em;text-align:center;padding:14px">No data</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div><!-- /.grid3 -->
+
+<!-- Accumulated data -->
+<div class="data-panel">
+  <div class="data-header">
+    <div class="data-header-left">Accumulated data table — Tail Flick</div>
+    <div class="data-header-right">
+      <div class="chip" id="tf-chip">0 sessions</div>
+      <button class="btn-sm btn-export" onclick="exportCSV('tf')">⬇ Export CSV</button>
+      <button class="btn-sm btn-clear" onclick="clearAll('tf')">🗑 Clear</button>
+    </div>
+  </div>
+  <div class="scroll-x">
+    <table class="acc-table">
+      <thead>
+        <tr>
+          <th>Drug</th><th>Dose</th>
+          <th>M1 (s)</th><th>M2 (s)</th><th>M3 (s)</th><th>M4 (s)</th><th>M5 (s)</th>
+          <th>Mean (s)</th><th>SD (s)</th>
+        </tr>
+      </thead>
+      <tbody id="tf-acc"><tr class="empty-row"><td colspan="9">No saved sessions</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+</div><!-- /#tf -->
+</div><!-- /.container -->
+
+<script>
+// ============================================================
+//  PHARMACOLOGICAL PARAMETERS
+//  Hot plate:  baseline ~10 s, cutoff 30 s, variability ±15%
+//  Tail flick: baseline ~3 s,  cutoff 15 s, variability ±15%
+//
+//  AINEs: weak/no effect in tail flick (spinal reflex),
+//         modest effect in hot plate (supraspinal component)
+//  Paracetamol: central mech, clear HP effect at high doses
+//  Opioids: strong in both tests
+// ============================================================
+
+const PH = {
+  hp: {
+    baseline: 10, cutoff: 30, noise: 15,
+    drugs: {
+      control:    { ed50: null,  emax:  0, hill: 0   },
+      paracetamol:{ ed50: 145,   emax: 54, hill: 0.9 },
+      ibuprofen:  { ed50: 140,   emax: 18, hill: 0.8 },
+      piroxicam:  { ed50: 4.8,   emax: 25, hill: 1.0 },
+      celecoxib:  { ed50: 18,    emax: 22, hill: 0.95},
+      tramadol:   { ed50: 36,    emax: 74, hill: 1.1 },
+      morphine:   { ed50: 3.5,   emax: 95, hill: 1.3 },
+      fentanyl:   { ed50: 0.045, emax: 97, hill: 1.4 }
+    }
+  },
+  tf: {
+    baseline: 3.0, cutoff: 15, noise: 15,
+    drugs: {
+      control:    { ed50: null,  emax:  0, hill: 0   },
+      paracetamol:{ ed50: 260,   emax: 13, hill: 0.8 },
+      ibuprofen:  { ed50: 230,   emax:  8, hill: 0.7 },
+      piroxicam:  { ed50: 9,     emax: 13, hill: 0.9 },
+      celecoxib:  { ed50: 30,    emax: 10, hill: 0.8 },
+      tramadol:   { ed50: 30,    emax: 66, hill: 1.05},
+      morphine:   { ed50: 2.5,   emax: 93, hill: 1.35},
+      fentanyl:   { ed50: 0.03,  emax: 96, hill: 1.5 }
+    }
+  }
+};
+
+// Biologically appropriate dose options (value, display label)
+const DOSE_OPTIONS = {
+  control:    [{v:'1',    l:'1 ml i.p.'}],
+  paracetamol:[{v:'25',l:'25 mg/kg'},{v:'50',l:'50 mg/kg'},{v:'100',l:'100 mg/kg'},{v:'200',l:'200 mg/kg'},{v:'300',l:'300 mg/kg'},{v:'400',l:'400 mg/kg'}],
+  ibuprofen:  [{v:'10',l:'10 mg/kg'},{v:'25',l:'25 mg/kg'},{v:'50',l:'50 mg/kg'},{v:'100',l:'100 mg/kg'},{v:'150',l:'150 mg/kg'},{v:'200',l:'200 mg/kg'}],
+  piroxicam:  [{v:'0.5',l:'0.5 mg/kg'},{v:'1',l:'1 mg/kg'},{v:'2.5',l:'2.5 mg/kg'},{v:'5',l:'5 mg/kg'},{v:'10',l:'10 mg/kg'},{v:'20',l:'20 mg/kg'},{v:'30',l:'30 mg/kg'}],
+  celecoxib:  [{v:'2',l:'2 mg/kg'},{v:'5',l:'5 mg/kg'},{v:'10',l:'10 mg/kg'},{v:'25',l:'25 mg/kg'},{v:'50',l:'50 mg/kg'},{v:'100',l:'100 mg/kg'}],
+  tramadol:   [{v:'5',l:'5 mg/kg'},{v:'10',l:'10 mg/kg'},{v:'20',l:'20 mg/kg'},{v:'40',l:'40 mg/kg'},{v:'60',l:'60 mg/kg'},{v:'80',l:'80 mg/kg'}],
+  morphine:   [{v:'0.5',l:'0.5 mg/kg'},{v:'1',l:'1 mg/kg'},{v:'2',l:'2 mg/kg'},{v:'5',l:'5 mg/kg'},{v:'10',l:'10 mg/kg'},{v:'20',l:'20 mg/kg'}],
+  fentanyl:   [{v:'0.005',l:'0.005 mg/kg'},{v:'0.01',l:'0.01 mg/kg'},{v:'0.025',l:'0.025 mg/kg'},{v:'0.05',l:'0.05 mg/kg'},{v:'0.1',l:'0.1 mg/kg'},{v:'0.2',l:'0.2 mg/kg'}]
+};
+
+const DRUG_NAMES = {
+  control:'Control (saline)', paracetamol:'Paracetamol', ibuprofen:'Ibuprofen',
+  piroxicam:'Piroxicam', celecoxib:'Celecoxib', tramadol:'Tramadol',
+  morphine:'Morphine', fentanyl:'Fentanyl'
+};
+
+// ============================================================
+//  STATE
+// ============================================================
+const S = {
+  hp: { vals: [], busy: false },
+  tf: { vals: [], busy: false }
+};
+const DB = { hp: [], tf: [] };
+
+// ============================================================
+//  INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  onDrugChange('hp');
+  onDrugChange('tf');
+});
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ============================================================
+//  DRUG / DOSE SELECTORS
+// ============================================================
+function onDrugChange(t) {
+  const drug = document.getElementById(`${t}-drug`).value;
+  const sel  = document.getElementById(`${t}-dose`);
+  sel.innerHTML = DOSE_OPTIONS[drug].map(d => `<option value="${d.v}">${d.l}</option>`).join('');
+}
+
+// ============================================================
+//  PHARMACOLOGY
+// ============================================================
+function rnd(v, pct) {
+  return v * (1 + (Math.random() - 0.5) * 2 * (pct / 100));
+}
+
+function calcLat(t, drug, dose) {
+  const p    = PH[t];
+  const d    = p.drugs[drug];
+  const base = rnd(p.baseline, p.noise);
+  if (!d || d.ed50 === null) return +base.toFixed(2);
+  const eff  = d.emax * Math.pow(dose, d.hill) /
+               (Math.pow(d.ed50, d.hill) + Math.pow(dose, d.hill));
+  const raw  = base + (eff / 100) * (p.cutoff - base);
+  return +Math.min(rnd(raw, 10), p.cutoff).toFixed(2);
+}
+
+function stats(arr) {
+  if (!arr.length) return [0, 0];
+  const m  = arr.reduce((a, b) => a + b) / arr.length;
+  const sd = arr.length > 1
+    ? Math.sqrt(arr.map(x => (x - m) ** 2).reduce((a, b) => a + b) / (arr.length - 1))
+    : 0;
+  return [m, sd];
+}
+
+// ============================================================
+//  ADD MOUSE
+// ============================================================
+function addMouse(t) {
+  const s = S[t];
+  if (s.busy || s.vals.length >= 5) return;
+  s.busy = true;
+
+  const drug  = document.getElementById(`${t}-drug`).value;
+  const dose  = parseFloat(document.getElementById(`${t}-dose`).value);
+  const lat   = calcLat(t, drug, dose);
+  const n     = s.vals.length; // 0-based index before push
+
+  document.getElementById(`${t}-add`).disabled = true;
+  setStatus(t, `🔬 Mouse ${n+1}: applying thermal stimulus…`, 'active');
+
+  // Reset animation
+  if (t === 'hp') resetAnim('hp');
+  else resetAnim('tf');
+
+  // Animate after delay proportional to latency
+  const animDelay = Math.min(Math.max(lat * 170, 700), 2200);
+  const jumpDelay = Math.max(animDelay - 550, 150);
+
+  setTimeout(() => {
+    if (t === 'hp') document.getElementById('hp-mouse-grp').classList.add('hp-jump');
+    else            document.getElementById('tf-tail-grp').classList.add('tf-retract');
+  }, jumpDelay);
+
+  setTimeout(() => {
+    s.vals.push(lat);
+    const pos = s.vals.length - 1;
+
+    // Dot
+    document.getElementById(`${t}-d${pos}`).classList.add('filled');
+    document.getElementById(`${t}-n`).textContent = s.vals.length;
+
+    // Last value display
+    const lastEl = document.getElementById(`${t}-last`);
+    const isCutoff = lat >= PH[t].cutoff;
+    lastEl.innerHTML = lat.toFixed(2) + '<span class="last-unit">s</span>';
+    lastEl.className = 'last-num flash' + (isCutoff ? ' cutoff' : '');
+    setTimeout(() => lastEl.classList.remove('flash'), 700);
+
+    // Results table
+    updateRTable(t);
+
+    // Status
+    setStatus(t,
+      `✓ Mouse ${s.vals.length}: ${lat.toFixed(2)} s${isCutoff ? ' ← cutoff reached' : ''}`,
+      'done'
+    );
+
+    s.busy = false;
+    document.getElementById(`${t}-add`).disabled = s.vals.length >= 5;
+    document.getElementById(`${t}-save`).disabled = false;
+    document.getElementById(`${t}-save`).classList.add('btn-save-glow');
+
+    if (s.vals.length >= 5) {
+      document.getElementById(`${t}-add`).disabled = true;
+      setStatus(t, '✓ 5 mice completed — save the session to add data to the table.', 'done');
+    }
+  }, animDelay);
+}
+
+function updateRTable(t) {
+  const s    = S[t];
+  const tbody = document.getElementById(`${t}-rbody`);
+  const [m, sd] = stats(s.vals);
+
+  let html = s.vals.map((v, i) =>
+    `<tr><td>Mouse ${i+1}</td><td class="mono">${v.toFixed(2)}</td></tr>`
+  ).join('');
+
+  if (s.vals.length > 1) {
+    html += `<tr class="stats"><td>Mean ± SD</td><td>${m.toFixed(2)} ± ${sd.toFixed(2)}</td></tr>`;
+  }
+
+  tbody.innerHTML = html || `<tr><td colspan="2" style="text-align:center;color:var(--muted);padding:14px">No data</td></tr>`;
+}
+
+// ============================================================
+//  SAVE SESSION
+// ============================================================
+function saveSession(t) {
+  const s = S[t];
+  if (!s.vals.length) return;
+
+  const drug  = document.getElementById(`${t}-drug`).value;
+  const dose  = document.getElementById(`${t}-dose`).value;
+  const doseOpt = DOSE_OPTIONS[drug].find(d => d.v === dose);
+  const [m, sd] = stats(s.vals);
+
+  DB[t].push({
+    drug: DRUG_NAMES[drug],
+    doseLabel: doseOpt ? doseOpt.l : dose + ' mg/kg',
+    doseVal: parseFloat(dose),
+    vals: [...s.vals],
+    mean: m, sd
+  });
+
+  renderAccTable(t);
+  newSession(t);
+}
+
+function newSession(t) {
+  S[t].vals = [];
+  S[t].busy = false;
+  for (let i = 0; i < 5; i++) document.getElementById(`${t}-d${i}`).classList.remove('filled');
+  document.getElementById(`${t}-n`).textContent = '0';
+  document.getElementById(`${t}-last`).innerHTML = '--<span class="last-unit">s</span>';
+  document.getElementById(`${t}-last`).className = 'last-num';
+  document.getElementById(`${t}-rbody`).innerHTML =
+    `<tr><td colspan="2" style="color:var(--muted);font-size:0.82em;text-align:center;padding:14px">No data</td></tr>`;
+  document.getElementById(`${t}-add`).disabled = false;
+  document.getElementById(`${t}-save`).disabled = true;
+  document.getElementById(`${t}-save`).classList.remove('btn-save-glow');
+  resetAnim(t);
+  setStatus(t, 'New session ready. Select drug and dose.', '');
+}
+
+// ============================================================
+//  ACCUMULATED TABLE
+// ============================================================
+function renderAccTable(t) {
+  const data  = DB[t];
+  const chip  = document.getElementById(`${t}-chip`);
+  const tbody = document.getElementById(`${t}-acc`);
+
+  chip.textContent = `${data.length} session${data.length !== 1 ? 's' : ''}`;
+
+  if (!data.length) {
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="9">No saved sessions</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = data.map(r => {
+    const cells = [0,1,2,3,4].map(i =>
+      `<td class="mono">${r.vals[i] !== undefined ? r.vals[i].toFixed(2) : '—'}</td>`
+    ).join('');
+    return `<tr>
+      <td class="drug">${r.drug}</td>
+      <td class="mono">${r.doseLabel}</td>
+      ${cells}
+      <td class="mono">${r.mean.toFixed(2)}</td>
+      <td class="mono">${r.sd.toFixed(2)}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ============================================================
+//  EXPORT CSV
+// ============================================================
+function exportCSV(t) {
+  if (!DB[t].length) { alert('No saved data found.'); return; }
+
+  const testName = t === 'hp' ? 'Hot_Plate' : 'Tail_Flick';
+  const hdr = 'Test,Drug,Dose,M1(s),M2(s),M3(s),M4(s),M5(s),Mean(s),SD(s)\n';
+  const rows = DB[t].map(r => {
+    const cells = [0,1,2,3,4].map(i =>
+      r.vals[i] !== undefined ? r.vals[i].toFixed(2) : ''
+    ).join(',');
+    return `${testName},${r.drug},${r.doseLabel},${cells},${r.mean.toFixed(2)},${r.sd.toFixed(2)}`;
+  }).join('\n');
+
+  const blob = new Blob([hdr + rows], { type: 'text/csv;charset=utf-8;' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url;
+  a.download = `Analgesics_${testName}_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function clearAll(t) {
+  if (!DB[t].length) return;
+  if (!confirm('Delete all saved sessions for this test?')) return;
+  DB[t] = [];
+  renderAccTable(t);
+}
+
+// ============================================================
+//  STATUS BAR
+// ============================================================
+function setStatus(t, msg, state) {
+  document.getElementById(`${t}-status`).textContent = msg;
+  const d = document.getElementById(`${t}-sdot`);
+  d.className = 'sdot' + (state ? ' ' + state : '');
+}
+
+// ============================================================
+//  ANIMATION RESET
+// ============================================================
+function resetAnim(t) {
+  if (t === 'hp') {
+    const el = document.getElementById('hp-mouse-grp');
+    el.classList.remove('hp-jump');
+    void el.offsetWidth; // reflow
+  } else {
+    const el = document.getElementById('tf-tail-grp');
+    el.classList.remove('tf-retract');
+    void el.offsetWidth;
+  }
+}
+</script>
+</body>
+</html>
